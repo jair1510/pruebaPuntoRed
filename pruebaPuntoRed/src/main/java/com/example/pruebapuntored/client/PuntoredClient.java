@@ -1,7 +1,10 @@
 package com.example.pruebapuntored.client;
 
+import com.example.pruebapuntored.dto.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.List;
 
 @Service
 public class PuntoredClient {
@@ -19,7 +22,8 @@ public class PuntoredClient {
 
         AuthResponse response = webClient.post()
                 .uri("/auth")
-                .header("x-api-key", "mtrQF6Q11eosqyQnkMY0JGFbGqcxVg5icvfVnX1ifIyWDvwGApJ8WUM8nHVrdSkN")
+                .header("x-api-key",
+                        "mtrQF6Q11eosqyQnkMY0JGFbGqcxVg5icvfVnX1ifIyWDvwGApJ8WUM8nHVrdSkN")
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(AuthResponse.class)
@@ -28,7 +32,10 @@ public class PuntoredClient {
         return response.getToken();
     }
 
-    public List<SupplierDto> getSuppliers(String token) {
+    public List<SupplierDto> getSuppliers() {
+
+        String token = authenticate();
+
         return webClient.get()
                 .uri("/getSuppliers")
                 .header("authorization", token)
@@ -38,7 +45,10 @@ public class PuntoredClient {
                 .block();
     }
 
-    public BuyResponse buy(String token, BuyRequest request) {
+    public BuyResponse buy(BuyRequest request) {
+
+        String token = authenticate();
+
         return webClient.post()
                 .uri("/buy")
                 .header("authorization", token)

@@ -1,42 +1,65 @@
 package com.example.pruebapuntored.controller;
 
+import com.example.pruebapuntored.client.PuntoredClient;
+import com.example.pruebapuntored.dto.BuyRequest;
+import com.example.pruebapuntored.dto.BuyResponse;
 import com.example.pruebapuntored.model.Transaction;
 import com.example.pruebapuntored.repository.TransactionRepository;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/transactions")
-@CrossOrigin(origins = "http://localhost:5173/transactions")
+@CrossOrigin(origins = "http://localhost:5173")
 public class TransactionController {
 
     private final TransactionRepository transactionRepository;
+    private final PuntoredClient puntoredClient;
 
-    public TransactionController(TransactionRepository transactionRepository) {
+    @Autowired
+    public TransactionController(
+            TransactionRepository transactionRepository,
+            PuntoredClient puntoredClient
+    ) {
         this.transactionRepository = transactionRepository;
+        this.puntoredClient = puntoredClient;
     }
 
-    // Crear una transacción
     @PostMapping
-    public Transaction create(@RequestBody Transaction transaction) {
-        return transactionRepository.save(transaction);
+    public BuyResponse create(@RequestBody BuyRequest request) {
+
+        if (!request.getPhone().matches("^3\\d{9}$")) {
+            throw new RuntimeException("El número debe iniciar en 3 y tener 10 dígitos.");
+        }
+
+        if (request.getAmount() < 1000 || request.getAmount() > 100000) {
+            throw new RuntimeException("El monto debe estar entre 1,000 y 100,000.");
+        }
+
+        BuyResponse response = puntoredClient.buy(request);
+
+        Transaction tx = new Transaction();
+        tx.setSupplierId(request.getSupplierId());
+        tx.setAmount(request.getAmount());
+        tx.setPhone(request.getPhone());
+        tx.setTicket(response.getTicket());
+        tx.setSuccess(response.isSuccess());
+
+        transactionRepository.save(tx);
+
+        return response;
     }
 
-    // Obtener todas las transacciones
     @GetMapping
     public List<Transaction> getAll() {
         return transactionRepository.findAll();
     }
 
-    // Obtener una transacción por ID
     @GetMapping("/{id}")
     public Transaction getById(@PathVariable Long id) {
         return transactionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Transaction not found"));
     }
-
 }

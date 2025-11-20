@@ -15,12 +15,10 @@ public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private String supplierId;
+    private int amount;
+    private String phone;
+    private String ticket;
+    private boolean success;
 
-    private String transactionType;
-
-    private Double amount;
-
-    private String status;
-
-    private String transactionDate;
 }
