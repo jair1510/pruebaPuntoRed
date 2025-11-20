@@ -2,15 +2,15 @@ package com.example.pruebapuntored.dto;
 
 public class BuyRequest {
     private String supplierId;
-    private int amount;
-    private String phone;
+    private int value;
+    private String cellPhone;
 
     public BuyRequest() {}
 
-    public BuyRequest(String supplierId, int amount, String phone) {
+    public BuyRequest(String supplierId, int value, String cellPhone) {
         this.supplierId = supplierId;
-        this.amount = amount;
-        this.phone = phone;
+        this.value = value;
+        this.cellPhone = cellPhone;
     }
 
     public String getSupplierId() {
@@ -21,19 +21,19 @@ public class BuyRequest {
         this.supplierId = supplierId;
     }
 
-    public int getAmount() {
-        return amount;
+    public int getValue() {
+        return value;
     }
 
-    public void setAmount(int amount) {
-        this.amount = amount;
+    public void setValue(int value) {  // <- corregido
+        this.value = value;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getCellPhone() {
+        return cellPhone;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setCellPhone(String cellPhone) {
+        this.cellPhone = cellPhone;
     }
 }
