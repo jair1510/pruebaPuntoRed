@@ -30,11 +30,11 @@ public class TransactionController {
     @PostMapping
     public BuyResponse create(@RequestBody BuyRequest request) {
 
-        if (!request.getPhone().matches("^3\\d{9}$")) {
+        if (!request.getCellPhone().matches("^3\\d{9}$")) {
             throw new RuntimeException("El número debe iniciar en 3 y tener 10 dígitos.");
         }
 
-        if (request.getAmount() < 1000 || request.getAmount() > 100000) {
+        if (request.getValue() < 1000 || request.getValue() > 100000) {
             throw new RuntimeException("El monto debe estar entre 1,000 y 100,000.");
         }
 
@@ -42,9 +42,9 @@ public class TransactionController {
 
         Transaction tx = new Transaction();
         tx.setSupplierId(request.getSupplierId());
-        tx.setAmount(request.getAmount());
-        tx.setPhone(request.getPhone());
-        tx.setTicket(response.getTicket());
+        tx.setAmount(request.getValue());
+        tx.setPhone(request.getCellPhone());
+        tx.setTicket(response.getTransactionalID());
         tx.setSuccess(response.isSuccess());
 
         transactionRepository.save(tx);
